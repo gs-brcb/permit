@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Permit Entry GS BRCB</title>
+<meta name="description" content="Scanner Permit Entry pos jaga mess / area GS site BRCB.">
+<meta name="theme-color" content="#082226">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#082226;color:#eaf4f4;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;min-height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0b2d32}
+.bar h1{font-size:17px;margin:0;flex:1;min-width:0}
+.bar h1 small{display:block;font-size:12px;font-weight:400;color:#9cc0c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:0;border-radius:12px;padding:14px 18px;min-height:52px;font-weight:700;background:#17a5ad;color:#04191b;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.btn.abu{background:#1c4349;color:#eaf4f4}
+.btn.kecil{min-height:44px;padding:8px 14px;font-size:14px}
+.btn.merah{background:#e25a5a;color:#fff}
+.btn.besar{min-height:76px;font-size:22px;width:100%}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.isi{padding:16px;max-width:520px;width:100%;margin:0 auto}
+label{display:block;font-size:13px;color:#9cc0c2;margin:14px 0 4px}
+input,select{width:100%;padding:13px 12px;min-height:52px;border-radius:12px;border:1px solid #2a565c;background:#0b2d32}
+input:focus,select:focus,button:focus-visible{outline:3px solid #7fe0e6;outline-offset:2px}
+.pesan{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#40201f;color:#ffd0cd;font-size:14px}
+.pesan.info{background:#12383d;color:#bfe3e5}
+.kam{position:relative;background:#000;flex:1;min-height:240px;overflow:hidden}
+.kam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kam .bidik{position:absolute;left:50%;top:50%;width:min(64vw,56vh);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.kam .ket{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;text-shadow:0 1px 3px #000;padding:0 12px}
+.alat{display:flex;gap:8px;padding:10px 14px;background:#0b2d32}
+.alat .btn{flex:1}
+.riw{max-height:30vh;overflow:auto;padding:0 14px 10px;background:#0b2d32;font-size:14px}
+.riw div{display:flex;gap:8px;padding:6px 0;border-top:1px solid #174046}
+.riw b{min-width:44px}
+.riw .t{color:#ff9d98}.riw .m{color:#7fe6a8}.riw .k{color:#9cc0c2}
+.hasil{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#0d5a33;color:#fff;overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.hasil.kuning{background:#7a5600}.hasil.merah{background:#8f1f1f}
+.hasil .atas{padding:18px 16px 10px;text-align:center}
+.hasil .atas b{display:block;font-size:26px;line-height:1.15}
+.hasil .atas span{display:block;margin-top:6px;font-size:15px;opacity:.92}
+.kartu{margin:6px 14px;padding:14px;border-radius:16px;background:rgba(0,0,0,.22);display:flex;gap:12px;align-items:flex-start}
+.kartu img{width:96px;height:120px;object-fit:cover;border-radius:10px;background:#0003;flex:none}
+.kartu .nm{font-size:21px;font-weight:700;line-height:1.2}
+.kartu p{margin:4px 0 0;font-size:14.5px}
+.kurang{margin:6px 14px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:14px}
+.kurang li{margin-left:16px}
+.aksi{margin-top:auto;padding:14px;display:grid;gap:10px}
+.aksi .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aksi .btn{background:#fff;color:#04191b}
+.aksi .btn.sek{background:rgba(255,255,255,.18);color:#fff}
+.sukses{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0d5a33;text-align:center;padding:20px}
+.sukses.t{background:#8f1f1f}
+.sukses b{font-size:34px}
+.sukses span{font-size:18px}
+dialog{border:0;border-radius:16px;background:#0b2d32;color:#eaf4f4;padding:18px;width:min(92vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 4px;font-size:18px}
+dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ver{font-size:12px;color:#7ea3a6;text-align:center;padding:10px}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Permit Entry<small id="posInfo">Pos jaga mess / area GS · BRCB</small></h1>
+  <button class="btn abu kecil" id="btnKeluar" type="button" hidden>Keluar</button>
+</header>
+
+<main id="vLogin" hidden>
+  <form class="isi" id="fLogin" autocomplete="off">
+    <label for="lPos">Pos jaga</label>
+    <select id="lPos" required><option value="">Memuat daftar pos…</option></select>
+    <label for="lNama">Nama petugas</label>
+    <input id="lNama" required maxlength="60" autocomplete="name" placeholder="Nama petugas jaga">
+    <label for="lPin">PIN pos</label>
+    <input id="lPin" required type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN dari Admin GS">
+    <div class="pesan" id="lMsg" role="alert" hidden></div>
+    <button class="btn besar" id="lBtn" type="submit" style="margin-top:18px">Masuk</button>
+  </form>
+  <div class="ver" id="versi"></div>
+</main>
+
+<main id="vScan" hidden>
+  <div class="kam"><video id="video" playsinline muted></video><div class="bidik" aria-hidden="true"></div><div class="ket" id="kamKet" role="status">Arahkan kamera ke QR di SID Card</div></div>
+  <div class="alat">
+    <button class="btn abu kecil" id="btnSenter" type="button" hidden>Senter</button>
+    <button class="btn abu kecil" id="btnManual" type="button">Ketik nomor SID</button>
+    <button class="btn abu kecil" id="btnRiw" type="button">Riwayat</button>
+  </div>
+  <div class="riw" id="riw" hidden></div>
+</main>
+
+<section class="hasil" id="vHasil" hidden aria-live="assertive">
+  <div class="atas"><b id="hLabel"></b><span id="hSub"></span></div>
+  <div class="kartu" id="hKartu"><img id="hFoto" alt="" hidden><div><div class="nm" id="hNama"></div><p id="hPt"></p><p id="hSid"></p><p id="hAkhir"></p></div></div>
+  <div class="kurang" id="hKurang" hidden></div>
+  <div class="pesan" id="hMsg" role="alert" hidden style="margin:8px 14px 0"></div>
+  <div class="aksi">
+    <button class="btn besar" id="hUtama" type="button"></button>
+    <div class="dua"><button class="btn sek" id="hLain" type="button"></button><button class="btn sek" id="hBatal" type="button">Batal</button></div>
+  </div>
+</section>
+
+<section class="sukses" id="vSukses" hidden role="status"><b id="sJudul"></b><span id="sNama"></span><span id="sJam"></span></section>
+
+<dialog id="dManual">
+  <form method="dialog" id="fManual">
+    <h2>Ketik nomor SID</h2>
+    <p style="margin:0;font-size:14px;color:#9cc0c2">Pakai bila QR di kartu rusak. Nomor SID tercetak di kartu.</p>
+    <label for="mNomor">Nomor SID</label>
+    <input id="mNomor" maxlength="40" autocomplete="off" autocapitalize="characters">
+    <div class="dua"><button class="btn abu" type="button" id="mBatal">Batal</button><button class="btn" type="submit">Cek</button></div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbw6Nk6tM1Hr5rzfV3VE_L1yQESuPtuaXTWrECpx4wTePurPrCALicDqA32tYGuHAEng/exec';
+  var APP_VERSI = '2026-12-19a';
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { token: '', pos: '', petugas: '', stream: null, det: null, sibuk: false, hasil: null, manual: false, jeda: 0, qrAkhir: '', kunci: null };
+  try { var sv = JSON.parse(localStorage.getItem('peSesi') || 'null'); if (sv && sv.token) { S.token = sv.token; S.pos = sv.pos; S.petugas = sv.petugas; } } catch (e) {}
+  $('versi').textContent = 'Versi aplikasi ' + APP_VERSI;
+
+  function api(body) {
+    if (navigator.onLine === false) return Promise.reject(new Error('Tidak ada sinyal. Periksa Wi-Fi PDA.'));
+    var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 30000);
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ac.signal })
+      .then(function (r) { if (!r.ok) throw new Error('Server tidak menjawab (' + r.status + ').'); return r.json(); })
+      .then(function (j) {
+        clearTimeout(tm);
+        if (j && j.error) { if (/SESI_HABIS/.test(j.error)) { keluar(true); throw new Error('Sesi pos berakhir. Silakan masuk lagi.'); } throw new Error(j.error); }
+        return j || {};
+      }, function (e) { clearTimeout(tm); throw new Error(e && e.name === 'AbortError' ? 'Server terlalu lama menjawab. Coba lagi.' : (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? e.message : 'Tidak bisa menghubungi server. Periksa Wi-Fi PDA.')); });
+  }
+  function pesan(el, teks, info) { el.hidden = !teks; el.textContent = teks || ''; el.classList.toggle('info', !!info); }
+  function tampil(v) { ['vLogin', 'vScan'].forEach(function (id) { $(id).hidden = id !== v; }); $('btnKeluar').hidden = v !== 'vScan'; }
+  function bunyi(ok) {
+    try { if (navigator.vibrate) navigator.vibrate(ok ? 80 : [120, 80, 120]); } catch (e) {}
+    try {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return; S.ac = S.ac || new C();
+      var o = S.ac.createOscillator(), g = S.ac.createGain(); o.frequency.value = ok ? 880 : 220; g.gain.value = .15; o.connect(g); g.connect(S.ac.destination); o.start(); o.stop(S.ac.currentTime + (ok ? .12 : .35));
+    } catch (e2) {}
+  }
+
+  /* ---------- login pos ---------- */
+  function muatPos() {
+    tampil('vLogin'); $('posInfo').textContent = 'Pos jaga mess / area GS · BRCB';
+    try { $('lNama').value = localStorage.getItem('peNama') || ''; } catch (e) {}
+    api({ pe: 'pos' }).then(function (d) {
+      var sel = $('lPos'), lama = ''; try { lama = localStorage.getItem('pePos') || ''; } catch (e) {}
+      sel.replaceChildren();
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = d.pos && d.pos.length ? 'Pilih pos…' : 'Belum ada pos. Hubungi Admin GS.'; sel.appendChild(o0);
+      (d.pos || []).forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.nama; if (p.id === lama) o.selected = true; sel.appendChild(o); });
+    }).catch(function (e) { pesan($('lMsg'), e.message + ' Tutup lalu buka lagi aplikasi untuk mencoba ulang.'); });
+  }
+  $('fLogin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('lBtn'); b.disabled = true; b.textContent = 'Memeriksa…'; pesan($('lMsg'), '');
+    api({ pe: 'login', pos: $('lPos').value, pin: $('lPin').value, petugas: $('lNama').value.trim() }).then(function (d) {
+      S.token = d.token; S.pos = d.pos; S.petugas = d.petugas;
+      try { localStorage.setItem('peSesi', JSON.stringify({ token: d.token, pos: d.pos, petugas: d.petugas })); localStorage.setItem('peNama', d.petugas); localStorage.setItem('pePos', $('lPos').value); } catch (e2) {}
+      $('lPin').value = ''; b.disabled = false; b.textContent = 'Masuk'; mulaiScan();
+    }).catch(function (er) { b.disabled = false; b.textContent = 'Masuk'; pesan($('lMsg'), er.message); });
+  });
+  function keluar(diam) {
+    S.token = ''; try { localStorage.removeItem('peSesi'); } catch (e) {}
+    kameraStop(); $('vHasil').hidden = true; $('vSukses').hidden = true; muatPos();
+    if (diam) pesan($('lMsg'), 'Sesi pos berakhir. Silakan masuk lagi.', true);
+  }
+  $('btnKeluar').addEventListener('click', function () { keluar(false); });
+
+  /* ---------- kamera & pembaca QR ---------- */
+  function mulaiScan() {
+    tampil('vScan'); $('posInfo').textContent = S.pos + ' · ' + S.petugas;
+    kameraMulai();
+    try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (k) { S.kunci = k; }).catch(function () {}); } catch (e) {}
+  }
+  function kameraMulai() {
+    if (S.stream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('kamKet').textContent = 'Kamera tidak tersedia di browser ini. Pakai "Ketik nomor SID".'; return; }
+    $('kamKet').textContent = 'Menyalakan kamera…';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (st) {
+      S.stream = st; var v = $('video'); v.srcObject = st; v.play().catch(function () {});
+      $('kamKet').textContent = 'Arahkan kamera ke QR di SID Card';
+      var tr = st.getVideoTracks()[0], cap = tr && tr.getCapabilities ? tr.getCapabilities() : {};
+      $('btnSenter').hidden = !(cap && cap.torch);
+      if ('BarcodeDetector' in window) { try { S.det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { S.det = null; } }
+      if (!S.det) muatJsqr();
+      baca();
+    }).catch(function (e) {
+      $('kamKet').textContent = e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera untuk aplikasi ini di setelan Chrome, lalu buka lagi.' : 'Kamera tidak bisa dinyalakan. Pakai "Ketik nomor SID".';
+    });
+  }
+  function kameraStop() {
+    if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+    $('video').srcObject = null; S.senter = false;
+    try { if (S.kunci) { S.kunci.release(); S.kunci = null; } } catch (e) {}
+  }
+  /* Ringan untuk PDA: pembaca bawaan Chrome (BarcodeDetector) dipakai bila ada; jsQR.js (257 KB) baru dimuat bila tidak ada,
+     dan hanya membaca kotak bidik di tengah gambar yang diperkecil ke 400 px. */
+  function muatJsqr() { if (S.jsqr) return; S.jsqr = true; var sc = document.createElement('script'); sc.src = 'jsQR.js'; sc.onerror = function () { S.jsqr = false; }; document.head.appendChild(sc); }
+  var kanvas = document.createElement('canvas');
+  function baca() {
+    if (!S.stream) return;
+    var v = $('video'), lagi = function () { setTimeout(baca, S.det ? 150 : 220); };
+    if (S.sibuk || !$('vHasil').hidden || !$('vSukses').hidden || $('dManual').open || document.hidden || v.readyState < 2 || !v.videoWidth) { lagi(); return; }
+    if (S.det) {
+      S.det.detect(v).then(function (r) { if (r && r[0] && r[0].rawValue) dapat(r[0].rawValue); lagi(); }, function () { S.det = null; muatJsqr(); lagi(); });
+      return;
+    }
+    if (typeof jsQR === 'function') {
+      var sisi = Math.round(Math.min(v.videoWidth, v.videoHeight) * .8), w = Math.min(400, sisi), h = w;
+      if (kanvas.width !== w) { kanvas.width = w; kanvas.height = h; }
+      var g = kanvas.getContext('2d', { willReadFrequently: true }); g.drawImage(v, (v.videoWidth - sisi) / 2, (v.videoHeight - sisi) / 2, sisi, sisi, 0, 0, w, h);
+      var q = null; try { q = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); } catch (e) {}
+      if (q && q.data) dapat(q.data);
+    }
+    lagi();
+  }
+  function dapat(teks) {
+    teks = String(teks || '').trim(); if (!teks) return;
+    var kini = Date.now();
+    if (teks === S.qrAkhir && kini < S.jeda) return;   // kartu yang sama masih di depan kamera
+    S.qrAkhir = teks; S.jeda = kini + 4000;
+    cek({ qr: teks }, false);
+  }
+  $('btnSenter').addEventListener('click', function () {
+    var tr = S.stream && S.stream.getVideoTracks()[0]; if (!tr) return;
+    S.senter = !S.senter; tr.applyConstraints({ advanced: [{ torch: S.senter }] }).catch(function () { S.senter = false; });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) kameraStop(); else if (S.token && !$('vScan').hidden) mulaiScan();
+  });
+  /* Scanner bawaan PDA (mengetik cepat lalu Enter) : ditangkap tanpa perlu kotak isian */
+  var buf = '', bufT = 0;
+  document.addEventListener('keydown', function (e) {
+    if ($('vScan').hidden || !$('vHasil').hidden || $('dManual').open || e.ctrlKey || e.altKey || e.metaKey) return;
+    var kini = Date.now(); if (kini - bufT > 120) buf = ''; bufT = kini;
+    if (e.key === 'Enter') { if (buf.length >= 16) dapat(buf); buf = ''; return; }
+    if (e.key && e.key.length === 1) buf += e.key;
+  });
+
+  /* ---------- cek kartu & catat ---------- */
+  function cek(isi, manual) {
+    if (S.sibuk) return; S.sibuk = true; S.manual = manual;
+    $('kamKet').textContent = 'Memeriksa kartu…';
+    isi.pe = 'scan'; isi.token = S.token;
+    api(isi).then(function (d) { S.sibuk = false; $('kamKet').textContent = 'Arahkan kamera ke QR di SID Card'; hasil(d); })
+      .catch(function (e) { S.sibuk = false; S.jeda = 0; $('kamKet').textContent = e.message; bunyi(false); });
+  }
+  function hasil(d) {
+    S.hasil = d;
+    var el = $('vHasil'); el.classList.toggle('kuning', d.state === 'warn'); el.classList.toggle('merah', !d.boleh);
+    $('hLabel').textContent = d.boleh ? (d.state === 'warn' ? 'BOLEH MASUK, ADA CATATAN' : 'BOLEH MASUK') : 'TIDAK BOLEH MASUK';
+    $('hSub').textContent = (d.label || '') + (d.sub ? ' · ' + d.sub : '');
+    $('hKartu').hidden = !d.found;
+    if (d.found) {
+      var f = $('hFoto'), aman = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(d.foto || '');
+      f.hidden = !aman; if (aman) f.src = d.foto; else f.removeAttribute('src');
+      $('hNama').textContent = d.nama || '-';
+      $('hPt').textContent = (d.perusahaan || '-') + (d.jenis && d.jenis !== '-' ? ' · ' + d.jenis : '');
+      $('hSid').textContent = 'No. ' + (d.nomor || '-') + (d.masaAktif ? ' · aktif s/d ' + d.masaAktif : '');
+      $('hAkhir').textContent = d.terakhir ? 'Terakhir: ' + (d.terakhir.arah === 'MASUK' ? 'Check In' : 'Check Out') + ' ' + String(d.terakhir.waktu).slice(5, 16) + ' di ' + d.terakhir.pos : 'Belum pernah tercatat.';
+    }
+    var k = $('hKurang'); k.hidden = !(d.kurang && d.kurang.length); k.replaceChildren();
+    if (!k.hidden) { var b = document.createElement('b'); b.textContent = 'Berkas tidak berlaku:'; k.appendChild(b); d.kurang.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; k.appendChild(li); }); }
+    pesan($('hMsg'), '');
+    var u = $('hUtama'), l = $('hLain');
+    u.disabled = false; l.disabled = false;
+    if (d.boleh) {
+      var keluarDulu = d.saran === 'KELUAR';
+      u.textContent = keluarDulu ? 'CHECK OUT' : 'CHECK IN'; u.dataset.arah = keluarDulu ? 'KELUAR' : 'MASUK';
+      l.textContent = keluarDulu ? 'Check In' : 'Check Out'; l.dataset.arah = keluarDulu ? 'MASUK' : 'KELUAR'; l.hidden = false;
+    } else if (d.found) { u.textContent = 'CATAT DITOLAK'; u.dataset.arah = 'TOLAK'; l.hidden = true; }
+    else { u.textContent = 'SCAN LAGI'; u.dataset.arah = ''; l.hidden = true; }
+    el.hidden = false; bunyi(!!d.boleh); u.focus();
+  }
+  function tutupHasil() { $('vHasil').hidden = true; S.hasil = null; S.jeda = Date.now() + 2500; }
+  function catat(arah, tombol) {
+    if (!arah) { tutupHasil(); S.jeda = 0; return; }
+    var d = S.hasil; if (!d || !d.sid) return;
+    $('hUtama').disabled = true; $('hLain').disabled = true; var lama = tombol.textContent; tombol.textContent = 'Menyimpan…'; pesan($('hMsg'), '');
+    api({ pe: 'catat', token: S.token, sid: d.sid, arah: arah, manual: S.manual === true }).then(function (r) {
+      tutupHasil();
+      var s = $('vSukses'); s.classList.toggle('t', arah === 'TOLAK');
+      $('sJudul').textContent = arah === 'MASUK' ? 'CHECK IN TERCATAT' : arah === 'KELUAR' ? 'CHECK OUT TERCATAT' : 'DITOLAK, TERCATAT';
+      $('sNama').textContent = r.nama || ''; $('sJam').textContent = String(r.waktu || '').slice(11, 16) + ' WITA';
+      s.hidden = false; setTimeout(function () { s.hidden = true; }, 1600);
+      if (!$('riw').hidden) riwayat();
+    }).catch(function (e) { $('hUtama').disabled = false; $('hLain').disabled = false; tombol.textContent = lama; pesan($('hMsg'), e.message); bunyi(false); });
+  }
+  $('hUtama').addEventListener('click', function () { catat(this.dataset.arah, this); });
+  $('hLain').addEventListener('click', function () { catat(this.dataset.arah, this); });
+  $('hBatal').addEventListener('click', tutupHasil);
+
+  /* ---------- nomor manual & riwayat ---------- */
+  $('btnManual').addEventListener('click', function () { $('mNomor').value = ''; $('dManual').showModal(); $('mNomor').focus(); });
+  $('mBatal').addEventListener('click', function () { $('dManual').close(); });
+  $('fManual').addEventListener('submit', function () { var n = $('mNomor').value.trim(); if (n) cek({ nomor: n }, true); });
+  function riwayat() {
+    var w = $('riw'); w.hidden = false; w.textContent = 'Memuat riwayat…';
+    api({ pe: 'riwayat', token: S.token }).then(function (d) {
+      w.replaceChildren();
+      if (!d.rows || !d.rows.length) { w.textContent = 'Belum ada catatan hari ini di pos ini.'; return; }
+      d.rows.forEach(function (x) {
+        var r = document.createElement('div'), j = document.createElement('b'), h = document.createElement('span'), n = document.createElement('span');
+        j.textContent = x.waktu; h.textContent = x.hasil === 'DITOLAK' ? 'Ditolak' : x.arah === 'MASUK' ? 'Check In' : 'Check Out';
+        h.className = x.hasil === 'DITOLAK' ? 't' : x.arah === 'MASUK' ? 'm' : 'k'; n.textContent = x.nama + ' · ' + x.perusahaan;
+        r.appendChild(j); r.appendChild(h); r.appendChild(n); w.appendChild(r);
+      });
+    }).catch(function (e) { w.textContent = e.message; });
+  }
+  $('btnRiw').addEventListener('click', function () { if ($('riw').hidden) riwayat(); else $('riw').hidden = true; });
+
+  /* ---------- mulai ---------- */
+  if (S.token) { mulaiScan(); api({ pe: 'cek', token: S.token }).catch(function () {}); } else muatPos();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

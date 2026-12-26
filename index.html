@@ -102,7 +102,7 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 
 <section class="hasil" id="vHasil" hidden aria-live="assertive">
   <div class="atas"><b id="hLabel"></b><span id="hSub"></span></div>
-  <div class="kartu" id="hKartu"><img id="hFoto" alt="" hidden><div><div class="nm" id="hNama"></div><p id="hPt"></p><p id="hSid"></p><p id="hAkhir"></p></div></div>
+  <div class="kartu" id="hKartu"><img id="hFoto" alt="" hidden><div><div class="nm" id="hNama"></div><p id="hPt"></p><p id="hSid"></p><p id="hAkhir"></p><p id="hCek" role="status" hidden></p></div></div>
   <div class="kurang" id="hKurang" hidden></div>
   <div class="pesan" id="hMsg" role="alert" hidden style="margin:8px 14px 0"></div>
   <div class="aksi">
@@ -127,9 +127,9 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 (function () {
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycbw6Nk6tM1Hr5rzfV3VE_L1yQESuPtuaXTWrECpx4wTePurPrCALicDqA32tYGuHAEng/exec';
-  var APP_VERSI = '2026-12-19a';
+  var APP_VERSI = '2026-12-26a';
   var $ = function (id) { return document.getElementById(id); };
-  var S = { token: '', pos: '', petugas: '', stream: null, det: null, sibuk: false, hasil: null, manual: false, jeda: 0, qrAkhir: '', kunci: null };
+  var S = { token: '', pos: '', petugas: '', stream: null, det: null, sibuk: false, hasil: null, manual: false, jeda: 0, qrAkhir: '', kunci: null, daftar: null, muat: false, urut: 0, simpan: false };
   try { var sv = JSON.parse(localStorage.getItem('peSesi') || 'null'); if (sv && sv.token) { S.token = sv.token; S.pos = sv.pos; S.petugas = sv.petugas; } } catch (e) {}
   $('versi').textContent = 'Versi aplikasi ' + APP_VERSI;
 
@@ -175,7 +175,7 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
     }).catch(function (er) { b.disabled = false; b.textContent = 'Masuk'; pesan($('lMsg'), er.message); });
   });
   function keluar(diam) {
-    S.token = ''; try { localStorage.removeItem('peSesi'); } catch (e) {}
+    S.token = ''; S.daftar = null; S.urut++; try { localStorage.removeItem('peSesi'); } catch (e) {}
     kameraStop(); $('vHasil').hidden = true; $('vSukses').hidden = true; muatPos();
     if (diam) pesan($('lMsg'), 'Sesi pos berakhir. Silakan masuk lagi.', true);
   }
@@ -184,8 +184,25 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   /* ---------- kamera & pembaca QR ---------- */
   function mulaiScan() {
     tampil('vScan'); $('posInfo').textContent = S.pos + ' · ' + S.petugas;
-    kameraMulai();
+    kameraMulai(); muatDaftar();
     try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (k) { S.kunci = k; }).catch(function () {}); } catch (e) {}
+  }
+  /* Daftar kartu (hanya di memori, hilang saat aplikasi ditutup): hasil scan tampil seketika, server memeriksa ulang di belakang layar.
+     Disegarkan tiap 10 menit; lebih tua dari 30 menit atau beda hari = tidak dipakai (kembali menunggu server). */
+  function muatDaftar() {
+    if (!S.token || S.muat || document.hidden || (S.daftar && Date.now() - S.daftar.ts < 600000)) return;
+    S.muat = true; var tok = S.token, ts = Date.now();
+    api({ pe: 'daftar', token: tok }).then(function (d) { S.muat = false; if (S.token === tok && d.kartu) S.daftar = { ts: ts, kartu: d.kartu }; }, function () { S.muat = false; });
+  }
+  setInterval(muatDaftar, 60000);
+  function tokenQr(t) { var m = /[?&]sid=([0-9A-Fa-f]{16})(?![0-9A-Fa-f])/.exec(t) || /\/sid\/([0-9A-Fa-f]{16})(?![0-9A-Fa-f])/.exec(t) || /^([0-9A-Fa-f]{16})$/.exec(t); return m ? m[1].toUpperCase() : ''; }
+  function cariKartu(tok) {
+    var L = S.daftar;
+    if (!tok || !L || Date.now() - L.ts > 1800000 || new Date(L.ts).toDateString() !== new Date().toDateString() || !(window.crypto && crypto.subtle)) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(tok)).then(function (b) {
+      var h = Array.prototype.map.call(new Uint8Array(b).slice(0, 16), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      return L.kartu[h] || null;
+    }).catch(function () { return null; });
   }
   function kameraMulai() {
     if (S.stream) return;
@@ -196,11 +213,19 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
       $('kamKet').textContent = 'Arahkan kamera ke QR di SID Card';
       var tr = st.getVideoTracks()[0], cap = tr && tr.getCapabilities ? tr.getCapabilities() : {};
       $('btnSenter').hidden = !(cap && cap.torch);
-      if ('BarcodeDetector' in window) { try { S.det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { S.det = null; } }
-      if (!S.det) muatJsqr();
-      baca();
+      if (cap && cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
+      siapkanPembaca().then(function () { if (S.stream === st) baca(st); });
     }).catch(function (e) {
       $('kamKet').textContent = e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera untuk aplikasi ini di setelan Chrome, lalu buka lagi.' : 'Kamera tidak bisa dinyalakan. Pakai "Ketik nomor SID".';
+    });
+  }
+  /* BarcodeDetector bisa "ada" tetapi tidak mendukung QR (PDA tanpa layanan Google) -> langsung pakai jsQR */
+  function siapkanPembaca() {
+    if (S.det) return Promise.resolve();
+    var B = window.BarcodeDetector, cek = B && B.getSupportedFormats ? B.getSupportedFormats() : Promise.resolve([]);
+    return cek.catch(function () { return []; }).then(function (f) {
+      if (f.indexOf('qr_code') >= 0) { try { S.det = new B({ formats: ['qr_code'] }); } catch (e) { S.det = null; } }
+      if (!S.det) muatJsqr();
     });
   }
   function kameraStop() {
@@ -212,9 +237,9 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
      dan hanya membaca kotak bidik di tengah gambar yang diperkecil ke 400 px. */
   function muatJsqr() { if (S.jsqr) return; S.jsqr = true; var sc = document.createElement('script'); sc.src = 'jsQR.js'; sc.onerror = function () { S.jsqr = false; }; document.head.appendChild(sc); }
   var kanvas = document.createElement('canvas');
-  function baca() {
-    if (!S.stream) return;
-    var v = $('video'), lagi = function () { setTimeout(baca, S.det ? 150 : 220); };
+  function baca(st) {
+    if (!S.stream || S.stream !== st) return;
+    var v = $('video'), lagi = function () { setTimeout(function () { baca(st); }, 100); };
     if (S.sibuk || !$('vHasil').hidden || !$('vSukses').hidden || $('dManual').open || document.hidden || v.readyState < 2 || !v.videoWidth) { lagi(); return; }
     if (S.det) {
       S.det.detect(v).then(function (r) { if (r && r[0] && r[0].rawValue) dapat(r[0].rawValue); lagi(); }, function () { S.det = null; muatJsqr(); lagi(); });
@@ -255,20 +280,48 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   /* ---------- cek kartu & catat ---------- */
   function cek(isi, manual) {
     if (S.sibuk) return; S.sibuk = true; S.manual = manual;
+    var no = ++S.urut, tok = manual ? '' : tokenQr(isi.qr);
     $('kamKet').textContent = 'Memeriksa kartu…';
     isi.pe = 'scan'; isi.token = S.token;
-    api(isi).then(function (d) { S.sibuk = false; $('kamKet').textContent = 'Arahkan kamera ke QR di SID Card'; hasil(d); })
-      .catch(function (e) { S.sibuk = false; S.jeda = 0; $('kamKet').textContent = e.message; bunyi(false); });
+    cariKartu(tok).then(function (k) {
+      if (no !== S.urut) { S.sibuk = false; return; }
+      if (k) {
+        S.sibuk = false; $('kamKet').textContent = 'Arahkan kamera ke QR di SID Card';
+        hasil(Object.assign({ sid: tok }, k)); S.hasil.lokal = k; ketCek('Memuat foto & cek ulang…');
+      }
+      api(isi).then(function (d) {
+        if (k) { cocokkan(no, d); return; }
+        S.sibuk = false; if (no !== S.urut) return;
+        $('kamKet').textContent = 'Arahkan kamera ke QR di SID Card'; hasil(d);
+      }).catch(function (e) {
+        if (k) { if (no === S.urut && S.hasil) ketCek('Foto belum bisa dimuat. Status dicek ulang saat disimpan.'); return; }
+        S.sibuk = false; if (no !== S.urut) return;
+        S.jeda = 0; $('kamKet').textContent = e.message; bunyi(false);
+      });
+    });
+  }
+  function ketCek(t) { $('hCek').hidden = !t; $('hCek').textContent = t || ''; }
+  /* Jawaban server untuk kartu yang hasilnya sudah tampil: foto dilengkapi; status / saran berbeda = tampilan diganti. */
+  function cocokkan(no, d) {
+    if (no !== S.urut || !S.hasil || S.simpan) return;
+    var a = S.hasil, k = a.lokal, beda = a.state !== d.state || a.boleh !== d.boleh || a.saran !== d.saran || String(a.kurang) !== String(d.kurang);
+    if (!beda) { foto(d.foto); ketCek(''); return; }
+    hasil(d); S.hasil.lokal = k; ketCek('Status baru saja diperbarui dari server.');
+    $('hUtama').disabled = true; $('hLain').disabled = true;   // tombol berganti arti: cegah tertekan tanpa sengaja
+    setTimeout(function () { if (no === S.urut && !S.simpan) { $('hUtama').disabled = false; $('hLain').disabled = false; } }, 700);
+  }
+  function foto(u) {
+    var f = $('hFoto'), aman = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(u || '');
+    f.hidden = !aman; if (aman) f.src = u; else f.removeAttribute('src');
   }
   function hasil(d) {
-    S.hasil = d;
+    S.hasil = d; ketCek('');
     var el = $('vHasil'); el.classList.toggle('kuning', d.state === 'warn'); el.classList.toggle('merah', !d.boleh);
     $('hLabel').textContent = d.boleh ? (d.state === 'warn' ? 'BOLEH MASUK, ADA CATATAN' : 'BOLEH MASUK') : 'TIDAK BOLEH MASUK';
     $('hSub').textContent = (d.label || '') + (d.sub ? ' · ' + d.sub : '');
     $('hKartu').hidden = !d.found;
     if (d.found) {
-      var f = $('hFoto'), aman = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(d.foto || '');
-      f.hidden = !aman; if (aman) f.src = d.foto; else f.removeAttribute('src');
+      foto(d.foto);
       $('hNama').textContent = d.nama || '-';
       $('hPt').textContent = (d.perusahaan || '-') + (d.jenis && d.jenis !== '-' ? ' · ' + d.jenis : '');
       $('hSid').textContent = 'No. ' + (d.nomor || '-') + (d.masaAktif ? ' · aktif s/d ' + d.masaAktif : '');
@@ -287,19 +340,24 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
     else { u.textContent = 'SCAN LAGI'; u.dataset.arah = ''; l.hidden = true; }
     el.hidden = false; bunyi(!!d.boleh); u.focus();
   }
-  function tutupHasil() { $('vHasil').hidden = true; S.hasil = null; S.jeda = Date.now() + 2500; }
+  function tutupHasil() { $('vHasil').hidden = true; S.hasil = null; S.urut++; S.jeda = Date.now() + 2500; }
   function catat(arah, tombol) {
     if (!arah) { tutupHasil(); S.jeda = 0; return; }
-    var d = S.hasil; if (!d || !d.sid) return;
+    var d = S.hasil; if (!d || !d.sid || S.simpan) return;
+    S.simpan = true;
     $('hUtama').disabled = true; $('hLain').disabled = true; var lama = tombol.textContent; tombol.textContent = 'Menyimpan…'; pesan($('hMsg'), '');
     api({ pe: 'catat', token: S.token, sid: d.sid, arah: arah, manual: S.manual === true }).then(function (r) {
+      S.simpan = false;
+      if (arah !== 'TOLAK') {   // saran & catatan terakhir di daftar ikut berubah tanpa menunggu penyegaran
+        if (d.lokal) { d.lokal.terakhir = { arah: arah, waktu: r.waktu, pos: S.pos }; d.lokal.saran = arah === 'MASUK' ? 'KELUAR' : 'MASUK'; } else if (S.daftar) S.daftar.ts = 0;
+      }
       tutupHasil();
       var s = $('vSukses'); s.classList.toggle('t', arah === 'TOLAK');
       $('sJudul').textContent = arah === 'MASUK' ? 'CHECK IN TERCATAT' : arah === 'KELUAR' ? 'CHECK OUT TERCATAT' : 'DITOLAK, TERCATAT';
       $('sNama').textContent = r.nama || ''; $('sJam').textContent = String(r.waktu || '').slice(11, 16) + ' WITA';
       s.hidden = false; setTimeout(function () { s.hidden = true; }, 1600);
       if (!$('riw').hidden) riwayat();
-    }).catch(function (e) { $('hUtama').disabled = false; $('hLain').disabled = false; tombol.textContent = lama; pesan($('hMsg'), e.message); bunyi(false); });
+    }).catch(function (e) { S.simpan = false; $('hUtama').disabled = false; $('hLain').disabled = false; tombol.textContent = lama; pesan($('hMsg'), e.message); bunyi(false); });
   }
   $('hUtama').addEventListener('click', function () { catat(this.dataset.arah, this); });
   $('hLain').addEventListener('click', function () { catat(this.dataset.arah, this); });
@@ -325,7 +383,7 @@ dialog .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   $('btnRiw').addEventListener('click', function () { if ($('riw').hidden) riwayat(); else $('riw').hidden = true; });
 
   /* ---------- mulai ---------- */
-  if (S.token) { mulaiScan(); api({ pe: 'cek', token: S.token }).catch(function () {}); } else muatPos();
+  if (S.token) mulaiScan(); else muatPos();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>

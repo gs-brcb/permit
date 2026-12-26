@@ -1,5 +1,5 @@
 // Permit Entry GS BRCB (PWA scanner). Naikkan SW_VERSI setiap ada perubahan file (bersama APP_VERSI di index.html).
-var SW_VERSI = 'permit-2026-12-19a';
+var SW_VERSI = 'permit-2026-12-26a';
 var FILE = ['./', 'index.html', 'jsQR.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SW_VERSI).then(function (c) {
